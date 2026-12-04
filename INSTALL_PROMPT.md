@@ -1,6 +1,6 @@
 # Agentic Install Task Prompt
 
-Copy and paste this prompt directly into **Antigravity**, **Claude Code**, or **Codex** to install and bootstrap **External Tools Manager** end-to-end with zero manual terminal homework:
+Copy and paste this prompt into **Antigravity**, **Claude Code**, or **Codex**. Any of those agents can clone and run the skill. The `SessionStart` hook installer covers Antigravity and Claude Code only (`--target antigravity|claude|both`). Codex keeps using the skill from `~/.agents/skills`.
 
 ```text
 Install and set up `external-tools-manager` from https://github.com/edsmashd/external-tools-manager on my machine, breaking the setup into these verified steps:

@@ -203,14 +203,14 @@ class SkillIndexAndHookTests(unittest.TestCase):
             "--kind", "combo",
             "--id", "x-post",
             "--when", "publishing to X",
-            "--sequence", "voice,example-publish",
+            "--sequence", "example-draft,example-publish",
         )
         self.assertEqual(rc, 0, err)
 
         session_map = (self.home / "SESSION_MAP.md").read_text(encoding="utf-8")
         self.assertIn("Unified Capability & Skill Session Map", session_map)
         self.assertIn("example-video-skill", session_map)
-        self.assertIn("voice -> example-publish", session_map)
+        self.assertIn("example-draft -> example-publish", session_map)
         self.assertIn("ffmpeg", session_map)
 
         # Enforce hard byte-cap even with 80 synthetic skills

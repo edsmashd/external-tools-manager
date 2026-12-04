@@ -29,7 +29,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         (
             "video", "film", "documentary", "youtube", "edit", "editing", "voiceover",
             "vo", "audio", "sound", "soundtrack", "sfx", "foley", "music", "lyric",
-            "motion", "remotion", "vfx", "cuts", "example-nle", "studio", "relight",
+            "motion", "remotion", "vfx", "cuts", "relight",
             "cinema", "cinematic", "cinematography", "transcript", "faceless",
             "lufs", "waveform", "assembly", "optical flow",
         ),
@@ -38,7 +38,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         "3d_and_worlds",
         (
             "3d", "blender", "unreal", "ue5", "gaussian", "splat", "mesh", "glb",
-            "comfyui", "image-gen", "upscale", "media-gen", "fal.ai", "media",
+            "comfyui", "image-gen", "upscale", "media-gen", "fal.ai",
             "world", "lumen", "render", "cycles", "eevee",
         ),
     ),
@@ -66,8 +66,8 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         "research_and_thinking",
         (
             "research", "verify", "fact-check", "council", "lateral", "thinking",
-            "planning", "standup", "review", "triage", "bookmark",
-            "planning", "brainstorm", "ambitious", "blinding", "ablation",
+            "standup", "review", "triage", "bookmark",
+            "brainstorm", "ambitious", "blinding", "ablation",
         ),
     ),
     (
@@ -284,12 +284,7 @@ def workspace_skill_roots(workspace_paths: list[str | Path] | None) -> list[tupl
 
 def classify_skill_domain(name: str, description: str, plugin_name: str | None = None) -> tuple[str, list[str]]:
     """Deterministically cluster a skill into a routing domain and extract tags."""
-    if plugin_name == "example-3d-skill":
-        if any(k in name for k in ("blender", "world", "comfy", "media-gen")):
-            domain = "3d_and_worlds"
-        else:
-            domain = "video_and_audio"
-    elif plugin_name in ("gdrive", "gslides"):
+    if plugin_name in ("gdrive", "gslides"):
         domain = "workspace_and_google"
     elif plugin_name == "stripe":
         domain = "automation_and_ops"

@@ -103,19 +103,19 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self._run_cli("init")
         self.assertEqual(
             self._run_cli(
-                "add-wallet", "--id", "media-pool", "--name", "Example Credits",
-                "--provider", "media", "--kind", "prepaid_credits", "--currency", "USD",
-                "--adapter", "manual", "--billing-url", "https://media.example/billing",
+                "add-wallet", "--id", "media-pool", "--name", "Example Media Credits",
+                "--provider", "example-media", "--kind", "prepaid_credits", "--currency", "USD",
+                "--adapter", "manual", "--billing-url", "https://billing.example/media",
                 "--good-for", "Prepaid pool for media generation and audio isolation"
             )[0],
             0,
         )
         self.assertEqual(
             self._run_cli(
-                "add-api", "--id", "media-main", "--name", "Example Aggregator",
-                "--provider", "media", "--wallet-id", "media-pool",
+                "add-api", "--id", "media-gateway", "--name", "Example Media Gateway",
+                "--provider", "example-media", "--wallet-id", "media-pool",
                 "--category", "media_video", "--secret-ref", "env:EXAMPLE_MEDIA_API_KEY",
-                "--good-for", "Media API aggregator with Example Clip lip-sync and ElevenLabs SFX",
+                "--good-for", "Example media API aggregator for video and audio",
                 "--tags", "video,sfx,aggregator", "--interfaces", "rest_api"
             )[0],
             0,
@@ -125,17 +125,17 @@ class ExternalToolsManagerTests(unittest.TestCase):
                 "add-consumer", "--id", "example-agent", "--name", "Example Agent",
                 "--kind", "agent", "--venture", "example-venture",
                 "--attribution-method", "dedicated_key",
-                "--good-for", "Produces short videos from prompts"
+                "--good-for", "Produces example video and audio jobs"
             )[0],
             0,
         )
         self.assertEqual(
-            self._run_cli("link", "--consumer", "example-agent", "--api", "media-main")[0],
+            self._run_cli("link", "--consumer", "example-agent", "--api", "media-gateway")[0],
             0,
         )
         self.assertEqual(
             self._run_cli(
-                "add-capability", "--target-type", "api", "--id", "media-main",
+                "add-capability", "--target-type", "api", "--id", "media-gateway",
                 "--name", "Example Video Model", "--modality", "video_gen",
                 "--good-for", "Audio-referenced lip-sync video clips",
                 "--cost-note", "paid per clip", "--tags", "lip-sync,video"
@@ -150,7 +150,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
 
         reg = tools_ctl.load_registry(self.home)
         self.assertIn("example-agent", reg["apis"][0]["consumers"])
-        self.assertIn("media-main", reg["consumers"][0]["api_ids"])
+        self.assertIn("media-gateway", reg["consumers"][0]["api_ids"])
         self.assertEqual(reg["apis"][0]["sub_catalog"][0]["name"], "Example Video Model")
 
     # 3. Secret-leak guard negative tests (MUST fail & leave disk untouched)
@@ -260,7 +260,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         now_iso = tools_ctl.now_iso()
         ledger_file.write_text(
             json.dumps({"ts": now_iso, "cost": 1.25, "consumer_id": "doc-pipeline"}) + "\n"
-            + json.dumps({"ts": now_iso, "cost": 0.75, "consumer_id": "example-nle"}) + "\n",
+            + json.dumps({"ts": now_iso, "cost": 0.75, "consumer_id": "example-consumer"}) + "\n",
             encoding="utf-8",
         )
         rll = adapters.run_adapter("local_ledger", {}, {"path": str(ledger_file), "budget_cap": 10.0})
@@ -331,7 +331,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self._run_cli("add-api", "--id", "or-key-agent", "--name", "OR Agent Key", "--provider", "openrouter", "--wallet-id", "or-pool", "--secret-ref", "env:OR_AGENT_KEY")
         self._run_cli("add-api", "--id", "or-key-shared", "--name", "OR Shared Key", "--provider", "openrouter", "--wallet-id", "or-pool", "--secret-ref", "env:OR_SHARED")
         self._run_cli("add-consumer", "--id", "example-agent", "--name", "Example Agent", "--kind", "agent", "--venture", "venture-a", "--apis", "or-key-agent", "--attribution-method", "dedicated_key")
-        self._run_cli("add-consumer", "--id", "n8n-flow", "--name", "n8n Content", "--kind", "workflow_n8n", "--venture", "example-venture", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
+        self._run_cli("add-consumer", "--id", "n8n-flow", "--name", "n8n Content", "--kind", "workflow_n8n", "--venture", "venture-b", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
         self._run_cli("add-consumer", "--id", "mcp-rube", "--name", "Rube MCP", "--kind", "mcp_server", "--venture", "Personal", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
 
         tools_ctl.append_jsonl(
@@ -440,13 +440,13 @@ class ExternalToolsManagerTests(unittest.TestCase):
             "--tags", "3d,render,video"
         )
         self._run_cli(
-            "add-wallet", "--id", "media-pool", "--name", "Example Pool",
-            "--provider", "media", "--kind", "prepaid_credits", "--good-for", "Media generation pool"
+            "add-wallet", "--id", "media-pool", "--name", "Example Media Pool",
+            "--provider", "example-media", "--kind", "prepaid_credits", "--good-for", "Media generation pool"
         )
-        self._run_cli("record", "--wallet", "media-pool", "--balance", "10.0", "--note", "initial")
+        self._run_cli("record", "--wallet", "media-pool", "--balance", "10", "--note", "initial")
         self._run_cli(
-            "add-api", "--id", "media-api", "--name", "Example",
-            "--provider", "media", "--wallet-id", "media-pool",
+            "add-api", "--id", "media-api", "--name", "Example Media Gateway",
+            "--provider", "example-media", "--wallet-id", "media-pool",
             "--category", "media_video", "--secret-ref", "env:EXAMPLE_MEDIA_API_KEY",
             "--good-for", "AI video and audio generation aggregator",
             "--tags", "video,audio,aggregator", "--interfaces", "rest_api"
@@ -475,7 +475,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         ]
         chunk_ids = {c["id"] for c in chunks}
         self.assertIn("chunk:local:blender", chunk_ids)
-        self.assertIn("chunk:api:media-api:sub:seedance", chunk_ids)
+        self.assertIn("chunk:api:media-api:sub:example-clip", chunk_ids)
 
         cap_md = (self.home / "CAPABILITIES.md").read_text(encoding="utf-8")
         self.assertIn("External Tools & Capabilities Index", cap_md)
@@ -633,7 +633,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         rc_dir, _, err_dir = self._run_cli(
             "add-directory", "--id", "comfy-models", "--name", "ComfyUI Checkpoints",
             "--path", r"C:\Tools\ComfyUI\models",
-            "--purpose", "Local SDXL/Flux model checkpoints and LoRAs",
+            "--purpose", "Local image-model checkpoints",
             "--access-mode", "hands_off_private",
             "--linked-tools", "comfyui",
             "--tags", "comfyui,models,local"

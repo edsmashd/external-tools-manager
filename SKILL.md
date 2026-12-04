@@ -6,7 +6,8 @@ description: >-
   custom routing rule, external tool, data directory, sign-in/account pointer, API key
   (in owner-locked vault/secrets.env), aggregator, wallet, MCP server, and local PC/Mac
   software (Blender, FFmpeg, Ollama, ComfyUI, UE5) in a unified index plus a compact
-  Turn-0 SESSION_MAP.md auto-injected via a SessionStart hook. Use whenever setting up or
+  Turn-0 SESSION_MAP.md. Antigravity and Claude Code inject that map at SessionStart;
+  Codex runs this skill directly. Use whenever setting up or
   bootstrapping a machine; adding a skill, tool, directory, account/login, API key, wallet,
   aggregator, or MCP; auditing overlapping skills or editing routing rules; asking "what
   tools/skills do we have" or "which tool is free vs paid"; checking balances/runway or
@@ -15,7 +16,7 @@ description: >-
 
 # External Tools & Capability Manager
 
-Single source of truth for **every skill, routing rule, local PC/Mac program, MCP server, API/aggregator, wallet, data directory, and sign-in/account pointer** -- kept in **one secure machine-local environment that never ends up in a Git repo**, and pinned into session memory via a lightweight **`SessionStart` hook** (`SESSION_MAP.md`) so every new chat wakes up knowing what it has at its fingertips.
+Single source of truth for **every skill, routing rule, local PC/Mac program, MCP server, API/aggregator, wallet, data directory, and sign-in/account pointer** -- kept in **one secure machine-local environment that never ends up in a Git repo**. On Antigravity and Claude Code, a lightweight **`SessionStart` hook** pins `SESSION_MAP.md` into session memory. Codex runs this skill directly and has no hook target.
 
 **Canonical Home (`$EXTERNAL_TOOLS_HOME`):** `~/.external-tools-manager/` on macOS/Linux (`%USERPROFILE%\.external-tools-manager\` on Windows). The agent auto-initializes this home behind the scenes on first use.
 
@@ -82,7 +83,7 @@ Never scatter secrets into workspace `.env` files inside Git repos. Keep everyth
 2. `python scripts/tools_ctl.py discover`: Scans `mcp_config.json` server names and env-var **names** (never reading secret values) to spot unregistered MCPs or API keys.
 
 ### Mode 4: Agent & RAG Retrieval ("What Skills / Tools / Logins Do We Have?")
-- **Turn-0 awareness:** `SESSION_MAP.md` is automatically injected at `SessionStart` via the installed hook plugin (with workspace `.agents/skills/` overlaid dynamically in memory).
+- **Turn-0 awareness:** On Antigravity and Claude Code, `SESSION_MAP.md` is injected at `SessionStart` by the installed hook (with workspace `.agents/skills/` overlaid dynamically in memory). Codex runs this skill directly; `install-hook` has no Codex target.
 - **CLI search:** `python scripts/tools_ctl.py search "<need>" [--type local_tool|mcp_server|api|wallet|directory|account|skill] [--free-only | --paid-only | --has-mcp | --has-api | --local-only | --tag <tag>]`
 - **Deep files:** Read `$EXTERNAL_TOOLS_HOME/CAPABILITIES.md`, `$EXTERNAL_TOOLS_HOME/TOOL_INDEX.json`, or `$EXTERNAL_TOOLS_HOME/RAG_CHUNKS.jsonl`.
 
@@ -94,16 +95,16 @@ Never scatter secrets into workspace `.env` files inside Git repos. Keep everyth
 
 ### Mode 9: Unified Skill Index, Overlap Audit & Custom Routing Rules
 - **Scan & cluster all skills:** `python scripts/tools_ctl.py scan-skills --save --audit-overlaps` (parses `SKILL.md` frontmatter across workspace, `~/.agents/skills`, `~/.gemini/config/skills`, enabled plugins, and `~/.claude/skills`; skips disabled plugins; links tools; surfaces overlapping triggers).
-- **Consolidation handoff (zero bloat):** When `--audit-overlaps` surfaces heavy trigger overlap or bloated skill stacks, hand off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once its Step 7 cleanup finishes, the `SessionStart` hook detects the changed `SKILL.md` timestamps and auto-refreshes `SESSION_MAP.md` on the next chat.
+- **Consolidation handoff (zero bloat):** When `--audit-overlaps` surfaces heavy trigger overlap or bloated skill stacks, hand off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once its Step 7 cleanup finishes, the Antigravity or Claude Code `SessionStart` hook detects the changed `SKILL.md` timestamps and refreshes `SESSION_MAP.md` on the next chat. Codex reads the updated map the next time this skill runs.
 - **Pin custom routing rules into `SESSION_MAP.md`:**
   - `add-routing-rule --kind principle --text "Always check local FFmpeg/ComfyUI before paid media APIs"`
-  - `add-routing-rule --kind disambiguation --id media-route --when "generate product launch video" --prefer "example-capture-skill,example-audio-skill" --avoid "generic-video" --note "Prefer the local edit pipeline"`
-  - `add-routing-rule --kind combo --id x-launch --when "publish thread on X" --sequence "voice,example-publish" --note "Draft loads first"`
-  - `add-routing-rule --kind ignore --text "deprecated-skill"`
+  - `add-routing-rule --kind disambiguation --id media-route --when "generate product launch video" --prefer "example-video-skill,example-audio-skill" --avoid "generic-video" --note "Prefer the local edit pipeline"`
+  - `add-routing-rule --kind combo --id x-launch --when "publish thread on X" --sequence "example-draft,example-publish" --note "Draft loads first"`
+  - `add-routing-rule --kind ignore --text "example-deprecated-skill"`
 
 ### Mode 10: One-Shot Bootstrap & Session-Start Memory Hook
 - **Full bootstrap:** `python scripts/tools_ctl.py bootstrap --probe-local-services --install-hook --target antigravity` (supports `--target antigravity|claude|both`).
-- **Manage hook alone:** `python scripts/tools_ctl.py install-hook --target antigravity` (installs lightweight global plugin at `~/.gemini/config/plugins/external-tools-session-map/`) or `--target claude` (merges cleanly into `~/.claude/settings.json`), or `--uninstall` to remove cleanly.
+- **Manage hook alone:** `python scripts/tools_ctl.py install-hook --target antigravity` (installs lightweight global plugin at `~/.gemini/config/plugins/external-tools-session-map/`) or `--target claude` (merges cleanly into `~/.claude/settings.json`), or `--target both`, or `--uninstall` to remove cleanly. Codex can use the skill from `~/.agents/skills`. The hook installer does not write a Codex hook.
 
 ---
 

@@ -19,6 +19,8 @@ When a new session starts:
 
 ---
 
+`install-hook` covers two harnesses: **Antigravity** and **Claude Code**. **Codex** can clone this skill into `~/.agents/skills` and run `tools_ctl.py`. There is no Codex `SessionStart` target.
+
 ## 2. How `install-hook` Wires Each Harness (`scripts/hook_installer.py`)
 
 ### Antigravity (Global Plugin)
@@ -48,6 +50,6 @@ Non-destructively merges a `SessionStart` entry into `hooks.SessionStart`, dedup
 ## 3. Keeping `SESSION_MAP.md` Sharp
 
 - **Audit overlapping triggers:** `python scripts/tools_ctl.py scan-skills --save --audit-overlaps` surfaces pairs of skills whose descriptions share many keywords so you can add explicit `disambiguations` rules.
-- **Zero-bloat consolidation loop:** When `--audit-overlaps` detects overlapping or bloated skills, `scan-skills` recommends handing off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once `consolidate-skillz` cleans up superseded skills, `SessionStart` automatically detects the updated `SKILL.md` mtimes in `<20ms` and refreshes `SESSION_MAP.md` on the next chat.
+- **Zero-bloat consolidation loop:** When `--audit-overlaps` detects overlapping or bloated skills, `scan-skills` recommends handing off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once `consolidate-skillz` cleans up superseded skills, the Antigravity or Claude Code `SessionStart` hook detects the updated `SKILL.md` mtimes and refreshes `SESSION_MAP.md` on the next chat. Codex reads the updated file the next time the skill runs.
 - **Pin routing decisions:** Use `add-routing-rule` (`--kind principle|disambiguation|combo|ignore`) so every new chat follows your exact preferences from Turn 0.
 - **Compact plugin suites:** Plugins with 8+ skills are automatically summarized on one dense line in `SESSION_MAP.md` so large multi-skill studios never blow up the 6 KB budget.
