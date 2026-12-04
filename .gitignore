@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.env
+.env.*
+.external-tools-manager/
+vault/
+secrets.env
+.DS_Store
+Thumbs.db
