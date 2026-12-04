@@ -259,7 +259,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     sp_sc = sub.add_parser("render-sidecars", help="Write Antigravity daily & weekly sidecar.json files")
-    sp_sc.add_argument("--tz", default=None, help="IANA timezone (e.g. Asia/Jakarta)")
+    sp_sc.add_argument("--tz", default=None, help="IANA timezone (e.g. America/New_York)")
     sp_sc.add_argument("--daily-hour", type=int, default=8)
     sp_sc.add_argument("--daily-minute", type=int, default=30)
     sp_sc.add_argument("--weekly-day", type=int, default=1)

@@ -17,20 +17,20 @@ All adapters resolve `secret_ref` cleanly across `vault:KEY_NAME` (from `$EXTERN
 | `evm_native` | On-chain gas | `public:0x...` | JSON-RPC `eth_getBalance` | ETH, POL, Base ETH (public address only, never private keys) |
 | `evm_erc20` | On-chain token | `public:0x...` | JSON-RPC `eth_call` (`balanceOf`) | USDC/USDT (`decimals: 6` default); requires `token_contract` |
 | `solana_native` | On-chain SOL | `public:Base58...` | JSON-RPC `getBalance` | Converts lamports to SOL |
-| `local_ledger` | Local JSONL | None | `check_config.path` | Aggregates local spend JSONL (e.g., `tmb-spend-guard`) |
+| `local_ledger` | Local JSONL | None | `check_config.path` | Aggregates a local spend JSONL (one `cost` and `consumer_id` per line) |
 | `manual` | Dashboard-only | `manual:dashboard` | User / browser check-in | Triggers `manual_stale` alert if older than `stale_days` |
 
 ### Running Scripts with Vault Secrets (`vault-exec`)
 Instead of copying secrets into `.env` files inside project repositories, keep keys in `$EXTERNAL_TOOLS_HOME/vault/secrets.env` and inject them ephemerally into the child process:
 ```powershell
-python "~/.agents/skills/external-tools-manager\scripts\tools_ctl.py" vault-exec --keys OPENROUTER_API_KEY,MONID_API_KEY -- python my_script.py
+python "~/.agents/skills/external-tools-manager\scripts\tools_ctl.py" vault-exec --keys OPENROUTER_API_KEY,EXAMPLE_MEDIA_API_KEY -- python my_script.py
 ```
 
 ---
 
 ## 2. Capability Context-Gathering Protocol
 
-Whenever a new API, aggregator (e.g., **Monid**, **Trog**, **OpenRouter**, **Fal.ai**, **Groq**), MCP server (**Rube**, **Meshy**, **Stripe**), directory, or sign-in account is added:
+Whenever a new API, aggregator (e.g., **OpenRouter**, **Fal.ai**, **Groq**, **LiteLLM**, **Portkey**), MCP server (**Rube**, **Meshy**, **Stripe**), directory, or sign-in account is added:
 
 1. **Store secrets in Zone B first:** `tools_ctl.py vault-set --name <KEY> --from-stdin` (or `--from-env`), obtaining `vault:<KEY>`.
 2. **Register metadata in Zone A:** `add-wallet` / `add-api` / `add-consumer` / `add-directory` / `add-account`.
@@ -44,5 +44,5 @@ Whenever a new API, aggregator (e.g., **Monid**, **Trog**, **OpenRouter**, **Fal
 
 1. **`dedicated_key` (Best):** Issue one sub-key per consumer/venture (e.g., `openrouter_key`, Fal scoped keys) stored as separate `vault:` entries.
 2. **`provider_project`:** Separate OpenAI Projects (`openai_org`) or Anthropic Workspaces (`anthropic_admin`).
-3. **`local_ledger` / `header_tag`:** Route calls through `tmb-spend-guard` or local proxy tagging `consumer_id`.
+3. **`local_ledger` / `header_tag`:** Route calls through a local spend ledger or proxy that tags `consumer_id`.
 4. **`shared_unattributed` (Flagged):** Any key shared by `>1` consumer or marked `shared_unattributed` is flagged under **Attribution Blind Spots** until split.

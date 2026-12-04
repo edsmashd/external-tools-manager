@@ -37,7 +37,7 @@ Single source of truth for **every skill, routing rule, local PC/Mac program, MC
 **Other Standing Rules:**
 1. **Auto-Capture Everything New:** Whenever a new skill, tool, directory, sign-in, API key, wallet, aggregator, or MCP is introduced, save it immediately into `$EXTERNAL_TOOLS_HOME` so the next `SESSION_MAP.md` stays accurate.
 2. **Always Capture Capability Context (`good_for` + `sub_catalog`):** Summarize what each item is good for, what it is not for, cost tier (`free_local` vs paid), and interfaces. Populate `sub_catalog` (`add-capability`) for aggregators and gateways.
-3. **Krea / ComfyUI Privacy:** `scan-local` may record ComfyUI's path or `/system_stats`, but **MUST NEVER** read ComfyUI prompts, workflows, input/output folders, or images.
+3. **ComfyUI Privacy:** `scan-local` may record ComfyUI's path or `/system_stats`, but **MUST NEVER** read ComfyUI prompts, workflows, input/output folders, or images.
 4. **Human Confirmation on Automations & Funding:** Never auto-enable Scheduled Automations (`user_config.json`), register OS tasks, or execute wallet top-ups without user confirmation.
 
 ---
@@ -65,7 +65,7 @@ Single source of truth for **every skill, routing rule, local PC/Mac program, MC
 Never scatter secrets into workspace `.env` files inside Git repos. Keep everything in `$EXTERNAL_TOOLS_HOME`:
 - **Store a secret safely in Zone B:** `python scripts/tools_ctl.py vault-set --name OPENROUTER_API_KEY --from-stdin` (or `--from-env VAR` / `--value-file PATH`). Reference it in Zone A with `--secret-ref vault:OPENROUTER_API_KEY`.
 - **Run a command with vault secrets without copying them into a repo:**
-  `python scripts/tools_ctl.py vault-exec --keys OPENROUTER_API_KEY,MONID_API_KEY -- python script.py`
+  `python scripts/tools_ctl.py vault-exec --keys OPENROUTER_API_KEY,EXAMPLE_MEDIA_API_KEY -- python script.py`
 - **Save an important data/project/tool directory:**
   `python scripts/tools_ctl.py add-directory --id <id> --name "<Name>" --path "<abs_path>" --purpose "<what lives here>" --access-mode read_write --linked-tools <ids> --tags <tags>`
 - **Save a sign-in / account pointer (never a raw password in Zone A):**
@@ -97,9 +97,9 @@ Never scatter secrets into workspace `.env` files inside Git repos. Keep everyth
 - **Consolidation handoff (zero bloat):** When `--audit-overlaps` surfaces heavy trigger overlap or bloated skill stacks, hand off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once its Step 7 cleanup finishes, the `SessionStart` hook detects the changed `SKILL.md` timestamps and auto-refreshes `SESSION_MAP.md` on the next chat.
 - **Pin custom routing rules into `SESSION_MAP.md`:**
   - `add-routing-rule --kind principle --text "Always check local FFmpeg/ComfyUI before paid media APIs"`
-  - `add-routing-rule --kind disambiguation --id media-route --when "generate product launch video" --prefer "launch-video,earshot" --avoid "generic-video" --note "Use Studio pipeline"`
-  - `add-routing-rule --kind combo --id x-launch --when "publish thread on X" --sequence "voice,growth-and-distribution" --note "Voice loads first"`
-  - `add-routing-rule --kind ignore --text "deprecated-skill"`
+  - `add-routing-rule --kind disambiguation --id media-route --when "generate product launch video" --prefer "example-video-skill,example-audio-skill" --avoid "generic-video" --note "Prefer the local edit pipeline"`
+  - `add-routing-rule --kind combo --id x-launch --when "publish thread on X" --sequence "example-draft,example-publish" --note "Draft loads first"`
+  - `add-routing-rule --kind ignore --text "example-deprecated-skill"`
 
 ### Mode 10: One-Shot Bootstrap & Session-Start Memory Hook
 - **Full bootstrap:** `python scripts/tools_ctl.py bootstrap --probe-local-services --install-hook --target antigravity` (supports `--target antigravity|claude|both`).

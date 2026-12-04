@@ -36,7 +36,7 @@ Runs once per week (default Monday `09:00` local IANA timezone):
 2. `tools_ctl.py report --days 7 --write-dashboard --format md`
 3. `tools_ctl.py scan-local --save --diff --format md` + `tools_ctl.py discover --format md` (keeps `TOOL_INDEX.json`, `RAG_CHUNKS.jsonl`, and `CAPABILITIES.md` current)
 4. `tools_ctl.py validate` (verifies git-repo exclusion, `.gitignore` shields, `vault:` key integrity, and zero raw secrets)
-5. Outputs a concise **Money Rollup** summary ready to feed Chief's `Weekly Digest` (`MONEY.md`).
+5. Outputs a concise spend, attribution, and local-tool summary.
 
 ### Generating Sidecars Safely
 

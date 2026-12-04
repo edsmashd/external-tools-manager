@@ -103,42 +103,42 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self._run_cli("init")
         self.assertEqual(
             self._run_cli(
-                "add-wallet", "--id", "monid-pool", "--name", "Monid Credits",
-                "--provider", "monid", "--kind", "prepaid_credits", "--currency", "USD",
-                "--adapter", "manual", "--billing-url", "https://monid.example/billing",
+                "add-wallet", "--id", "media-pool", "--name", "Example Media Credits",
+                "--provider", "example-media", "--kind", "prepaid_credits", "--currency", "USD",
+                "--adapter", "manual", "--billing-url", "https://billing.example/media",
                 "--good-for", "Prepaid pool for media generation and audio isolation"
             )[0],
             0,
         )
         self.assertEqual(
             self._run_cli(
-                "add-api", "--id", "monid-main", "--name", "Monid Aggregator",
-                "--provider", "monid", "--wallet-id", "monid-pool",
-                "--category", "media_video", "--secret-ref", "env:MONID_API_KEY",
-                "--good-for", "Media API aggregator with Seedance lip-sync and ElevenLabs SFX",
+                "add-api", "--id", "media-gateway", "--name", "Example Media Gateway",
+                "--provider", "example-media", "--wallet-id", "media-pool",
+                "--category", "media_video", "--secret-ref", "env:EXAMPLE_MEDIA_API_KEY",
+                "--good-for", "Example media API aggregator for video and audio",
                 "--tags", "video,sfx,aggregator", "--interfaces", "rest_api"
             )[0],
             0,
         )
         self.assertEqual(
             self._run_cli(
-                "add-consumer", "--id", "studio-director", "--name", "Studio Director Agent",
-                "--kind", "agent", "--venture", "Studio",
+                "add-consumer", "--id", "example-agent", "--name", "Example Agent",
+                "--kind", "agent", "--venture", "example-venture",
                 "--attribution-method", "dedicated_key",
-                "--good-for", "Produces AI music videos and documentaries"
+                "--good-for", "Produces example video and audio jobs"
             )[0],
             0,
         )
         self.assertEqual(
-            self._run_cli("link", "--consumer", "studio-director", "--api", "monid-main")[0],
+            self._run_cli("link", "--consumer", "example-agent", "--api", "media-gateway")[0],
             0,
         )
         self.assertEqual(
             self._run_cli(
-                "add-capability", "--target-type", "api", "--id", "monid-main",
-                "--name", "Seedance 1.0 Pro", "--modality", "video_gen",
+                "add-capability", "--target-type", "api", "--id", "media-gateway",
+                "--name", "Example Video Model", "--modality", "video_gen",
                 "--good-for", "Audio-referenced lip-sync video clips",
-                "--cost-note", "$0.15/clip", "--tags", "lip-sync,video"
+                "--cost-note", "paid per clip", "--tags", "lip-sync,video"
             )[0],
             0,
         )
@@ -149,9 +149,9 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self.assertEqual(val["errors"], [])
 
         reg = tools_ctl.load_registry(self.home)
-        self.assertIn("studio-director", reg["apis"][0]["consumers"])
-        self.assertIn("monid-main", reg["consumers"][0]["api_ids"])
-        self.assertEqual(reg["apis"][0]["sub_catalog"][0]["name"], "Seedance 1.0 Pro")
+        self.assertIn("example-agent", reg["apis"][0]["consumers"])
+        self.assertIn("media-gateway", reg["consumers"][0]["api_ids"])
+        self.assertEqual(reg["apis"][0]["sub_catalog"][0]["name"], "Example Video Model")
 
     # 3. Secret-leak guard negative tests (MUST fail & leave disk untouched)
     def test_secret_leak_guard_blocks_raw_secrets(self) -> None:
@@ -260,7 +260,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         now_iso = tools_ctl.now_iso()
         ledger_file.write_text(
             json.dumps({"ts": now_iso, "cost": 1.25, "consumer_id": "doc-pipeline"}) + "\n"
-            + json.dumps({"ts": now_iso, "cost": 0.75, "consumer_id": "scarlet"}) + "\n",
+            + json.dumps({"ts": now_iso, "cost": 0.75, "consumer_id": "example-consumer"}) + "\n",
             encoding="utf-8",
         )
         rll = adapters.run_adapter("local_ledger", {}, {"path": str(ledger_file), "budget_cap": 10.0})
@@ -328,15 +328,15 @@ class ExternalToolsManagerTests(unittest.TestCase):
     def test_attribution_and_blind_spots(self) -> None:
         self._run_cli("init")
         self._run_cli("add-wallet", "--id", "or-pool", "--name", "OR Pool", "--provider", "openrouter", "--kind", "prepaid_credits")
-        self._run_cli("add-api", "--id", "or-key-hermes", "--name", "OR Hermes Key", "--provider", "openrouter", "--wallet-id", "or-pool", "--secret-ref", "env:OR_HERMES")
+        self._run_cli("add-api", "--id", "or-key-agent", "--name", "OR Agent Key", "--provider", "openrouter", "--wallet-id", "or-pool", "--secret-ref", "env:OR_AGENT_KEY")
         self._run_cli("add-api", "--id", "or-key-shared", "--name", "OR Shared Key", "--provider", "openrouter", "--wallet-id", "or-pool", "--secret-ref", "env:OR_SHARED")
-        self._run_cli("add-consumer", "--id", "hermes", "--name", "Hermes Agent", "--kind", "agent", "--venture", "TMB", "--apis", "or-key-hermes", "--attribution-method", "dedicated_key")
-        self._run_cli("add-consumer", "--id", "n8n-flow", "--name", "n8n Content", "--kind", "workflow_n8n", "--venture", "Studio", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
+        self._run_cli("add-consumer", "--id", "example-agent", "--name", "Example Agent", "--kind", "agent", "--venture", "venture-a", "--apis", "or-key-agent", "--attribution-method", "dedicated_key")
+        self._run_cli("add-consumer", "--id", "n8n-flow", "--name", "n8n Content", "--kind", "workflow_n8n", "--venture", "venture-b", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
         self._run_cli("add-consumer", "--id", "mcp-rube", "--name", "Rube MCP", "--kind", "mcp_server", "--venture", "Personal", "--apis", "or-key-shared", "--attribution-method", "shared_unattributed")
 
         tools_ctl.append_jsonl(
             self.home / "snapshots.jsonl",
-            {"ts": tools_ctl.now_iso(), "wallet_id": "or-pool", "api_id": "or-key-hermes", "spend_7d": 14.5, "currency": "USD"},
+            {"ts": tools_ctl.now_iso(), "wallet_id": "or-pool", "api_id": "or-key-agent", "spend_7d": 14.5, "currency": "USD"},
         )
         self._run_cli("record", "--wallet", "or-pool", "--api", "or-key-shared", "--consumer", "n8n-flow", "--cost", "3.25", "--note", "batch run")
 
@@ -344,9 +344,9 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         attr = json.loads(out)
         by_cid = {r["consumer_id"]: r for r in attr["by_consumer"]}
-        self.assertEqual(by_cid["hermes"]["spend_window"], 14.5)
+        self.assertEqual(by_cid["example-agent"]["spend_window"], 14.5)
         self.assertEqual(by_cid["n8n-flow"]["spend_window"], 3.25)
-        self.assertEqual(attr["by_venture"]["TMB"], 14.5)
+        self.assertEqual(attr["by_venture"]["venture-a"], 14.5)
         blind_types = {b["type"] for b in attr["blind_spots"]}
         self.assertIn("consumer_unattributed", blind_types)
         self.assertIn("shared_api_key", blind_types)
@@ -369,7 +369,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
         )
         mock_env = Path(self._tmp.name) / ".env"
         env_secret = "AIzaSySecretValueNeverAppearInOutput999"
-        mock_env.write_text(f"MONID_API_KEY={secret_val}\nGEMINI_API_KEY={env_secret}\n", encoding="utf-8")
+        mock_env.write_text(f"EXAMPLE_MEDIA_API_KEY={secret_val}\nGEMINI_API_KEY={env_secret}\n", encoding="utf-8")
 
         rc, out, _ = self._run_cli(
             "discover", "--mcp-config", str(mock_mcp), "--env-file", str(mock_env), "--skip-env", "--format", "json"
@@ -382,14 +382,14 @@ class ExternalToolsManagerTests(unittest.TestCase):
         mcp_ids = {m["id"] for m in data["unregistered_mcps"]}
         self.assertEqual(mcp_ids, {"meshy", "stripe"})
         env_names = {e["var_name"] for e in data["unregistered_env_vars"]}
-        self.assertTrue({"MESHY_API_KEY", "STRIPE_API_KEY", "MONID_API_KEY", "GEMINI_API_KEY"}.issubset(env_names))
+        self.assertTrue({"MESHY_API_KEY", "STRIPE_API_KEY", "EXAMPLE_MEDIA_API_KEY", "GEMINI_API_KEY"}.issubset(env_names))
 
     # 8. Cross-platform local scanner (mocked paths + Ollama models)
     def test_local_scanner_and_scan_local_save(self) -> None:
         self._run_cli("init")
         fake_skill_root = Path(self._tmp.name) / "skills"
-        (fake_skill_root / "blender-studio").mkdir(parents=True)
-        (fake_skill_root / "blender-studio" / "SKILL.md").write_text("---\nname: blender-studio\n---\n", encoding="utf-8")
+        (fake_skill_root / "example-3d-skill").mkdir(parents=True)
+        (fake_skill_root / "example-3d-skill" / "SKILL.md").write_text("---\nname: example-3d-skill\n---\n", encoding="utf-8")
 
         fake_mcp = Path(self._tmp.name) / "mcp.json"
         fake_mcp.write_text(json.dumps({"mcpServers": {"blender-mcp": {"command": "uvx"}}}), encoding="utf-8")
@@ -403,7 +403,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
 
         def fake_http(req, timeout=1.5):
             if "11434/api/tags" in req.full_url:
-                return _FakeHTTPResponse({"models": [{"name": "qwen3:8b"}, {"name": "nomic-embed-text"}]})
+                return _FakeHTTPResponse({"models": [{"name": "example-chat:7b"}, {"name": "example-embed"}]})
             raise OSError("not running")
 
         scan = local_scanner.scan_local_machine(
@@ -414,46 +414,46 @@ class ExternalToolsManagerTests(unittest.TestCase):
             path_exists_fn=lambda p: False,
             glob_fn=lambda p: [],
             http_opener=fake_http,
-            host_profile={"os": "windows", "arch": "AMD64", "cpu_count": 16, "gpu": "RTX 3070 Ti, 8192 MiB"},
+            host_profile={"os": "windows", "arch": "AMD64", "cpu_count": 4, "gpu": "Example GPU"},
         )
         tool_ids = {t["id"] for t in scan["tools"]}
         self.assertEqual(tool_ids, {"blender", "ffmpeg", "ollama"})
         blender = next(t for t in scan["tools"] if t["id"] == "blender")
         self.assertEqual(blender["cost_tier"], "free_local")
-        self.assertEqual(blender["linked_skill"], "blender-studio")
+        self.assertEqual(blender["linked_skill"], "example-3d-skill")
         self.assertEqual(blender["mcp_server_id"], "blender-mcp")
         self.assertIn("mcp", blender["access_interfaces"])
 
         ollama = next(t for t in scan["tools"] if t["id"] == "ollama")
         model_names = [m["name"] for m in ollama["sub_catalog"]]
-        self.assertEqual(model_names, ["qwen3:8b", "nomic-embed-text"])
+        self.assertEqual(model_names, ["example-chat:7b", "example-embed"])
 
     # 9. RAG & Machine-Readable Indexing + Search
     def test_rag_indexing_and_search(self) -> None:
         self._run_cli("init")
         self._run_cli(
             "add-local-tool", "--id", "blender", "--name", "Blender 5",
-            "--category", "3d_creative", "--executable-path", r"C:\Apps\blender.exe",
+            "--category", "3d_creative", "--executable-path", r"C:\Tools\blender.exe",
             "--cost-tier", "free_local", "--interfaces", "cli,python_sdk",
-            "--linked-skill", "blender-studio",
+            "--linked-skill", "example-3d-skill",
             "--good-for", "Free local 3D modeling, Cycles GPU rendering, and procedural video",
             "--tags", "3d,render,video"
         )
         self._run_cli(
-            "add-wallet", "--id", "monid-pool", "--name", "Monid Pool",
-            "--provider", "monid", "--kind", "prepaid_credits", "--good-for", "Media generation pool"
+            "add-wallet", "--id", "media-pool", "--name", "Example Media Pool",
+            "--provider", "example-media", "--kind", "prepaid_credits", "--good-for", "Media generation pool"
         )
-        self._run_cli("record", "--wallet", "monid-pool", "--balance", "24.5", "--note", "initial")
+        self._run_cli("record", "--wallet", "media-pool", "--balance", "10", "--note", "initial")
         self._run_cli(
-            "add-api", "--id", "monid-api", "--name", "Monid",
-            "--provider", "monid", "--wallet-id", "monid-pool",
-            "--category", "media_video", "--secret-ref", "env:MONID_API_KEY",
+            "add-api", "--id", "media-api", "--name", "Example Media Gateway",
+            "--provider", "example-media", "--wallet-id", "media-pool",
+            "--category", "media_video", "--secret-ref", "env:EXAMPLE_MEDIA_API_KEY",
             "--good-for", "AI video and audio generation aggregator",
             "--tags", "video,audio,aggregator", "--interfaces", "rest_api"
         )
         self._run_cli(
-            "add-capability", "--target-type", "api", "--id", "monid-api",
-            "--name", "Seedance", "--modality", "video_gen",
+            "add-capability", "--target-type", "api", "--id", "media-api",
+            "--name", "Example Clip", "--modality", "video_gen",
             "--good-for", "Lip-sync music video generation", "--tags", "lip-sync,video"
         )
         self._run_cli(
@@ -475,26 +475,26 @@ class ExternalToolsManagerTests(unittest.TestCase):
         ]
         chunk_ids = {c["id"] for c in chunks}
         self.assertIn("chunk:local:blender", chunk_ids)
-        self.assertIn("chunk:api:monid-api:sub:seedance", chunk_ids)
+        self.assertIn("chunk:api:media-api:sub:example-clip", chunk_ids)
 
         cap_md = (self.home / "CAPABILITIES.md").read_text(encoding="utf-8")
         self.assertIn("External Tools & Capabilities Index", cap_md)
         self.assertIn("Free & Local Tools on This Machine", cap_md)
-        self.assertIn("Seedance", cap_md)
+        self.assertIn("Example Clip", cap_md)
 
         rc, out, _ = self._run_cli("search", "video", "--free-only", "--format", "json")
         self.assertEqual(rc, 0)
         res_free = json.loads(out)
         free_uids = [m["uid"] for m in res_free["matches"]]
         self.assertIn("local:blender", free_uids)
-        self.assertNotIn("api:monid-api", free_uids)
+        self.assertNotIn("api:media-api", free_uids)
 
         rc, out, _ = self._run_cli("search", "lip-sync", "--format", "json")
         self.assertEqual(rc, 0)
         res_lip = json.loads(out)
-        self.assertEqual(res_lip["matches"][0]["uid"], "api:monid-api")
-        self.assertIn("Seedance", res_lip["matches"][0]["matched_sub_capabilities"])
-        self.assertEqual(res_lip["matches"][0]["wallet_balance"], 24.5)
+        self.assertEqual(res_lip["matches"][0]["uid"], "api:media-api")
+        self.assertIn("Example Clip", res_lip["matches"][0]["matched_sub_capabilities"])
+        self.assertEqual(res_lip["matches"][0]["wallet_balance"], 10.0)
 
         rc, out, _ = self._run_cli("search", "notion", "--has-mcp", "--format", "json")
         self.assertEqual(rc, 0)
@@ -507,14 +507,14 @@ class ExternalToolsManagerTests(unittest.TestCase):
         watchdog_out = Path(self._tmp.name) / "watchdog_out"
 
         rc1 = schedule_helper.main(
-            ["render-sidecars", "--tz", "Asia/Jakarta", "--home", str(self.home), "--out-dir", str(sidecar_out)]
+            ["render-sidecars", "--tz", "America/New_York", "--home", str(self.home), "--out-dir", str(sidecar_out)]
         )
         self.assertEqual(rc1, 0)
         for sid in ("external-tools-daily-pulse", "external-tools-weekly-audit"):
             data = json.loads((sidecar_out / sid / "sidecar.json").read_text(encoding="utf-8"))
             self.assertEqual(data["builtin"], "schedule")
             self.assertEqual(data["restart_policy"], "always")
-            self.assertTrue(data["args"][0].startswith("CRON_TZ=Asia/Jakarta "))
+            self.assertTrue(data["args"][0].startswith("CRON_TZ=America/New_York "))
             self.assertEqual(data["args"][3], "--")
             grants = data["agent_permissions"]["access_grants"]
             self.assertTrue(len(grants) > 0)
@@ -632,8 +632,8 @@ class ExternalToolsManagerTests(unittest.TestCase):
         )
         rc_dir, _, err_dir = self._run_cli(
             "add-directory", "--id", "comfy-models", "--name", "ComfyUI Checkpoints",
-            "--path", r"F:\Apps\ComfyUI\models",
-            "--purpose", "Local SDXL/Flux model checkpoints and LoRAs",
+            "--path", r"C:\Tools\ComfyUI\models",
+            "--purpose", "Local image-model checkpoints",
             "--access-mode", "hands_off_private",
             "--linked-tools", "comfyui",
             "--tags", "comfyui,models,local"

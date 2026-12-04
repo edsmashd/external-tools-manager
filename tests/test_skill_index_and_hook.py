@@ -173,7 +173,7 @@ class SkillIndexAndHookTests(unittest.TestCase):
                     "executable_path": "/usr/bin/ffmpeg",
                     "cost_tier": "free_local",
                     "access_interfaces": ["cli"],
-                    "linked_skill": "perfect-cuts",
+                    "linked_skill": "example-video-skill",
                     "good_for": "Local audio/video transcoding.",
                     "best_for_tags": ["video", "ffmpeg"],
                     "sub_catalog": [],
@@ -193,7 +193,7 @@ class SkillIndexAndHookTests(unittest.TestCase):
             "--kind", "disambiguation",
             "--id", "cut-vs-edit",
             "--when", "trimming talking head silence",
-            "--prefer", "perfect-cuts",
+            "--prefer", "example-video-skill",
             "--avoid", "manual-ffmpeg",
             "--note", "Waveform edge cuts first",
         )
@@ -203,14 +203,14 @@ class SkillIndexAndHookTests(unittest.TestCase):
             "--kind", "combo",
             "--id", "x-post",
             "--when", "publishing to X",
-            "--sequence", "voice,growth-and-distribution",
+            "--sequence", "example-draft,example-publish",
         )
         self.assertEqual(rc, 0, err)
 
         session_map = (self.home / "SESSION_MAP.md").read_text(encoding="utf-8")
         self.assertIn("Unified Capability & Skill Session Map", session_map)
-        self.assertIn("perfect-cuts", session_map)
-        self.assertIn("voice -> growth-and-distribution", session_map)
+        self.assertIn("example-video-skill", session_map)
+        self.assertIn("example-draft -> example-publish", session_map)
         self.assertIn("ffmpeg", session_map)
 
         # Enforce hard byte-cap even with 80 synthetic skills

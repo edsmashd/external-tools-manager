@@ -676,7 +676,7 @@ def adapter_local_ledger(
     http_opener: Callable[..., Any] | None = None,
     home_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Aggregate local JSONL spend records (e.g., tmb-spend-guard or custom meter)."""
+    """Aggregate local JSONL spend records (one cost and consumer_id per line)."""
     res = _base_result("local_ledger", currency=entity.get("currency") or "USD")
     ledger_path_str = check_config.get("path")
     if not ledger_path_str:
