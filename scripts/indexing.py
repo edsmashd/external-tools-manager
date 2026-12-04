@@ -26,7 +26,7 @@ except ImportError:
         "3d_and_worlds": "3D, Worlds & Media Generation",
         "engineering_and_code": "Engineering, Web, Plugins & Platforms",
         "writing_and_growth": "Writing, Voice, Publishing & Growth",
-        "research_and_thinking": "Research & Strategy",
+        "research_and_thinking": "Research, Strategy & Review",
         "workspace_and_google": "Google Workspace & Docs",
         "automation_and_ops": "Automation, Wallets, Tools & Ops",
         "other": "Other Skills",
