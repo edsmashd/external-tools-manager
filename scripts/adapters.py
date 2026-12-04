@@ -501,7 +501,7 @@ def adapter_http_json(
     http_opener: Callable[..., Any] | None = None,
     home_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Declarative generic REST adapter for Monid, LiteLLM, Portkey, or custom APIs."""
+    """Declarative generic REST adapter for LiteLLM, Portkey, or any custom JSON API."""
     currency = check_config.get("currency") or entity.get("currency") or "USD"
     res = _base_result("http_json", currency=currency)
     url = check_config.get("url")

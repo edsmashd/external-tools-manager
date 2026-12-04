@@ -20,6 +20,8 @@ All adapters resolve `secret_ref` cleanly across `vault:KEY_NAME` (from `$EXTERN
 | `local_ledger` | Local JSONL | None | `check_config.path` | Aggregates a local spend JSONL (one `cost` and `consumer_id` per line) |
 | `manual` | Dashboard-only | `manual:dashboard` | User / browser check-in | Triggers `manual_stale` alert if older than `stale_days` |
 
+These 13 names are the whole of `ADAPTER_REGISTRY`. xAI, Fal.ai, Stripe, Cloudflare, Neon, Vercel, and GitHub have no dedicated adapter. Register them with `http_json` when a JSON balance or spend URL can fill `balance_path` / `spend_path` / `limit_path`, or with `manual` and `record` for a dashboard balance.
+
 ### Running Scripts with Vault Secrets (`vault-exec`)
 Instead of copying secrets into `.env` files inside project repositories, keep keys in `$EXTERNAL_TOOLS_HOME/vault/secrets.env` and inject them ephemerally into the child process:
 ```powershell
