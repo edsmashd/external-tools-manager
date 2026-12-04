@@ -72,6 +72,16 @@ All state lives in `~/.external-tools-manager/` (`%USERPROFILE%\.external-tools-
 
 ---
 
+## Companion Skill: Consolidate Skillz (Zero-Bloat Workflow Loop)
+
+`external-tools-manager` handles **runtime discovery, secrets, wallets, and Turn-0 memory**, while companion skill [**Consolidate Skillz**](https://github.com/edsmashd/consolidate-skillz) handles **build-time skill & repo refactoring**. Keeping them separate avoids prompt bloat while giving you a clean automated loop:
+
+1. **Detect bloat & overlaps:** `external-tools-manager` (`scan-skills --save --audit-overlaps`) spots trigger collisions and bloated skill stacks.
+2. **Refactor & clean up:** Hand off to `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`) to decompile, convert enforceable rules into code/CI, prove via blinded ablation, and remove superseded skills.
+3. **Auto-refresh Turn 0:** On the very next chat, the `SessionStart` hook detects updated `SKILL.md` timestamps in under 20ms and refreshes `SESSION_MAP.md` automatically.
+
+---
+
 ## Privacy & Verification Guarantees
 
 - **Strict Secret Guard (`assert_no_secrets`):** Every write to Zone A and every `SessionStart` hook emission is scanned against common key/token/PEM patterns before output.

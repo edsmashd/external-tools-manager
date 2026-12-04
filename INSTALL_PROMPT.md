@@ -18,5 +18,6 @@ Install and set up `external-tools-manager` from https://github.com/edsmashd/ext
    - Store any existing API keys safely into Zone B (`vault/secrets.env`) and link their billing wallets
    - Register key data/project directories or service sign-in pointers
    - Add custom routing/disambiguation rules to `SESSION_MAP.md`
+   - If overlapping or bloated skills were detected, offer to invoke or install companion skill `consolidate-skillz` (https://github.com/edsmashd/consolidate-skillz) to consolidate and clean them up
    - Review and optionally enable the Scheduled Automations for balance & spend check-ins (do NOT auto-enable them without my confirmation).
 ```

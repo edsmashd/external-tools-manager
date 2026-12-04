@@ -1436,6 +1436,15 @@ def cmd_scan_skills(args: argparse.Namespace) -> int:
     out: dict[str, Any] = {"ok": True, "count": len(skills), "skills": skills}
     if args.audit_overlaps:
         out["overlaps"] = overlaps
+        if overlaps:
+            out["recommended_handoff"] = {
+                "skill": "consolidate-skillz",
+                "repo": "https://github.com/edsmashd/consolidate-skillz",
+                "reason": (
+                    f"Detected {len(overlaps)} overlapping skill pair(s). Use consolidate-skillz to decompile, "
+                    "prune, and clean up superseded skills; SESSION_MAP.md will auto-refresh on the next SessionStart."
+                ),
+            }
     if args.format == "json":
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
@@ -1457,6 +1466,12 @@ def cmd_scan_skills(args: argparse.Namespace) -> int:
             lines.append(
                 f"- `{ov['skill_a']}` <-> `{ov['skill_b']}` (sim={ov['similarity']}, shared={', '.join(ov['shared_terms'])})"
             )
+        lines.append("")
+        lines.append(
+            "> Tip: To merge or prune overlapping skills with blinded ablation and folder cleanup, invoke companion "
+            "skill `consolidate-skillz` (https://github.com/edsmashd/consolidate-skillz). Your `SessionStart` hook "
+            "will auto-refresh `SESSION_MAP.md` afterward."
+        )
     print("\n".join(lines))
     return 0
 

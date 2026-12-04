@@ -94,6 +94,7 @@ Never scatter secrets into workspace `.env` files inside Git repos. Keep everyth
 
 ### Mode 9: Unified Skill Index, Overlap Audit & Custom Routing Rules
 - **Scan & cluster all skills:** `python scripts/tools_ctl.py scan-skills --save --audit-overlaps` (parses `SKILL.md` frontmatter across workspace, `~/.agents/skills`, `~/.gemini/config/skills`, enabled plugins, and `~/.claude/skills`; skips disabled plugins; links tools; surfaces overlapping triggers).
+- **Consolidation handoff (zero bloat):** When `--audit-overlaps` surfaces heavy trigger overlap or bloated skill stacks, hand off refactoring/pruning to companion skill `consolidate-skillz` (`https://github.com/edsmashd/consolidate-skillz`). Once its Step 7 cleanup finishes, the `SessionStart` hook detects the changed `SKILL.md` timestamps and auto-refreshes `SESSION_MAP.md` on the next chat.
 - **Pin custom routing rules into `SESSION_MAP.md`:**
   - `add-routing-rule --kind principle --text "Always check local FFmpeg/ComfyUI before paid media APIs"`
   - `add-routing-rule --kind disambiguation --id media-route --when "generate product launch video" --prefer "example-capture-skill,example-audio-skill" --avoid "generic-video" --note "Prefer the local edit pipeline"`
