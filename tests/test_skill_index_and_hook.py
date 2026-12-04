@@ -425,6 +425,33 @@ class SkillIndexAndHookTests(unittest.TestCase):
         self.assertNotIn("SessionStart", c_after.get("hooks", {}))
         self.assertEqual(len(c_after["hooks"]["PreToolUse"]), 1)
 
+    # 7. scan-skills --audit-overlaps recommends consolidate-skillz handoff when overlaps exist
+    def test_scan_skills_overlap_recommends_consolidate_skillz(self) -> None:
+        ws = self.root / "overlap_ws"
+        _write_skill(
+            ws / ".agents" / "skills",
+            "alpha-overlap-test",
+            "name: alpha-overlap-test\ndescription: Edit YouTube documentary timeline with waveform voiceover cuts and b-roll assembly.",
+        )
+        _write_skill(
+            ws / ".agents" / "skills",
+            "beta-overlap-test",
+            "name: beta-overlap-test\ndescription: Edit YouTube documentary timeline with waveform voiceover cuts and b-roll polish.",
+        )
+        rc, out, err = self._run_cli(
+            "scan-skills",
+            "--workspace", str(ws),
+            "--no-plugins",
+            "--audit-overlaps",
+            "--format", "json",
+        )
+        self.assertEqual(rc, 0, err)
+        data = json.loads(out)
+        self.assertTrue(data["ok"])
+        self.assertGreaterEqual(len(data["overlaps"]), 1)
+        self.assertEqual(data["recommended_handoff"]["skill"], "consolidate-skillz")
+        self.assertEqual(data["recommended_handoff"]["repo"], "https://github.com/edsmashd/consolidate-skillz")
+
 
 if __name__ == "__main__":
     unittest.main()
