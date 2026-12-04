@@ -15,7 +15,7 @@ python "~/.agents/skills/external-tools-manager\scripts\schedule_helper.py" rend
 Outputs in `$EXTERNAL_TOOLS_HOME\schedules\`:
 - `external_tools_watchdog.vbs`: Hidden `wscript.exe` shim (`WshShell.Run ..., 0, False`) so Windows Task Scheduler never pops a console window or steals focus.
 - `register_watchdog.ps1`: Explicit `schtasks /Create` command (`ExternalToolsManagerWatchdog`) for the user to inspect and run.
-- Plus copy-pasteable `cron` and `hermes cron --script --no-agent` commands for macOS/Linux/Hermes.
+- Plus a copy-pasteable POSIX `cron` line for macOS and Linux.
 
 ---
 
@@ -36,7 +36,7 @@ Runs once per week (default Monday `09:00` local IANA timezone):
 2. `tools_ctl.py report --days 7 --write-dashboard --format md`
 3. `tools_ctl.py scan-local --save --diff --format md` + `tools_ctl.py discover --format md` (keeps `TOOL_INDEX.json`, `RAG_CHUNKS.jsonl`, and `CAPABILITIES.md` current)
 4. `tools_ctl.py validate` (verifies git-repo exclusion, `.gitignore` shields, `vault:` key integrity, and zero raw secrets)
-5. Outputs a concise **Money Rollup** summary ready to feed Chief's `Weekly Digest` (`MONEY.md`).
+5. Outputs a concise spend summary (balances, top consumers, and attribution blind spots).
 
 ### Generating Sidecars Safely
 

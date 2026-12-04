@@ -1,6 +1,6 @@
 """Machine-readable, RAG-ready, and human-scannable tool & capability indexing.
 
-Generates three artifacts in API_WALLET_HOME:
+Generates three artifacts in ``$EXTERNAL_TOOLS_HOME``:
 - TOOL_INDEX.json: normalized capability catalog across local tools, MCP servers,
   APIs/aggregators, and wallets with cost/interface facets.
 - RAG_CHUNKS.jsonl: self-contained chunk documents (1 per tool + 1 per aggregator
@@ -26,7 +26,7 @@ except ImportError:
         "3d_and_worlds": "3D, Worlds & Media Generation",
         "engineering_and_code": "Engineering, Web, Plugins & Platforms",
         "writing_and_growth": "Writing, Voice, Publishing & Growth",
-        "research_and_thinking": "Research, Strategy & Chief of Staff",
+        "research_and_thinking": "Research & Strategy",
         "workspace_and_google": "Google Workspace & Docs",
         "automation_and_ops": "Automation, Wallets, Tools & Ops",
         "other": "Other Skills",

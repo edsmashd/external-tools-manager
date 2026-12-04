@@ -29,7 +29,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         (
             "video", "film", "documentary", "youtube", "edit", "editing", "voiceover",
             "vo", "audio", "sound", "soundtrack", "sfx", "foley", "music", "lyric",
-            "motion", "remotion", "vfx", "cuts", "scarlet", "studio", "relight",
+            "motion", "remotion", "vfx", "cuts", "studio", "relight",
             "cinema", "cinematic", "cinematography", "transcript", "faceless",
             "hype", "lufs", "waveform", "assembly", "optical flow",
         ),
@@ -38,7 +38,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         "3d_and_worlds",
         (
             "3d", "blender", "unreal", "ue5", "gaussian", "splat", "mesh", "glb",
-            "comfyui", "image-gen", "upscale", "media-gen", "fal.ai", "monid",
+            "comfyui", "image-gen", "upscale", "media-gen", "fal.ai",
             "world", "lumen", "render", "cycles", "eevee",
         ),
     ),
@@ -67,7 +67,7 @@ DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
         (
             "research", "verify", "fact-check", "council", "lateral", "thinking",
             "chief of staff", "standup", "review", "triage", "bookmark",
-            "fieldtheory", "brainstorm", "ambitious", "blinding", "ablation",
+            "brainstorm", "ambitious", "blinding", "ablation",
         ),
     ),
     (
@@ -93,7 +93,7 @@ DOMAIN_LABELS: dict[str, str] = {
     "3d_and_worlds": "3D, Worlds & Media Generation",
     "engineering_and_code": "Engineering, Web, Plugins & Platforms",
     "writing_and_growth": "Writing, Voice, Publishing & Growth",
-    "research_and_thinking": "Research, Strategy & Chief of Staff",
+    "research_and_thinking": "Research & Strategy",
     "workspace_and_google": "Google Workspace & Docs",
     "automation_and_ops": "Automation, Wallets, Tools & Ops",
     "other": "Other Skills",
@@ -284,12 +284,7 @@ def workspace_skill_roots(workspace_paths: list[str | Path] | None) -> list[tupl
 
 def classify_skill_domain(name: str, description: str, plugin_name: str | None = None) -> tuple[str, list[str]]:
     """Deterministically cluster a skill into a routing domain and extract tags."""
-    if plugin_name == "the-last-studio":
-        if any(k in name for k in ("blender", "world", "comfy", "media-gen")):
-            domain = "3d_and_worlds"
-        else:
-            domain = "video_and_audio"
-    elif plugin_name in ("gdrive", "gslides"):
+    if plugin_name in ("gdrive", "gslides"):
         domain = "workspace_and_google"
     elif plugin_name == "stripe":
         domain = "automation_and_ops"
