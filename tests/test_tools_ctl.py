@@ -388,8 +388,8 @@ class ExternalToolsManagerTests(unittest.TestCase):
     def test_local_scanner_and_scan_local_save(self) -> None:
         self._run_cli("init")
         fake_skill_root = Path(self._tmp.name) / "skills"
-        (fake_skill_root / "example-3d-skill").mkdir(parents=True)
-        (fake_skill_root / "example-3d-skill" / "SKILL.md").write_text("---\nname: example-3d-skill\n---\n", encoding="utf-8")
+        (fake_skill_root / "blender").mkdir(parents=True)
+        (fake_skill_root / "blender" / "SKILL.md").write_text("---\nname: blender\n---\n", encoding="utf-8")
 
         fake_mcp = Path(self._tmp.name) / "mcp.json"
         fake_mcp.write_text(json.dumps({"mcpServers": {"blender-mcp": {"command": "uvx"}}}), encoding="utf-8")
@@ -420,13 +420,32 @@ class ExternalToolsManagerTests(unittest.TestCase):
         self.assertEqual(tool_ids, {"blender", "ffmpeg", "ollama"})
         blender = next(t for t in scan["tools"] if t["id"] == "blender")
         self.assertEqual(blender["cost_tier"], "free_local")
-        self.assertEqual(blender["linked_skill"], "example-3d-skill")
+        self.assertEqual(blender["linked_skill"], "blender")
         self.assertEqual(blender["mcp_server_id"], "blender-mcp")
         self.assertIn("mcp", blender["access_interfaces"])
 
         ollama = next(t for t in scan["tools"] if t["id"] == "ollama")
         model_names = [m["name"] for m in ollama["sub_catalog"]]
         self.assertEqual(model_names, ["example-chat:7b", "example-embed"])
+
+        for probe in local_scanner.TOOL_CATALOG:
+            for win_path in probe.get("win_paths") or []:
+                self.assertNotIn(win_path[:2], {"D:", "E:", "F:"}, win_path)
+
+        if os.name == "nt":
+            extra_glob = "D:" + "\\Tools\\inkscape\\inkscape.exe"
+            host_os = "windows"
+        else:
+            extra_glob = "/opt/tools/inkscape/inkscape"
+            host_os = "linux"
+        with patch.dict(os.environ, {"EXTERNAL_TOOLS_EXTRA_GLOBS": extra_glob}):
+            extra_scan = local_scanner.scan_local_machine(
+                which_fn=lambda name: None,
+                path_exists_fn=lambda p: p == extra_glob,
+                glob_fn=lambda p: [],
+                host_profile={"os": host_os, "arch": "x86_64", "cpu_count": 4, "gpu": None},
+            )
+        self.assertIn("inkscape", {t["id"] for t in extra_scan["tools"]})
 
     # 9. RAG & Machine-Readable Indexing + Search
     def test_rag_indexing_and_search(self) -> None:
@@ -435,7 +454,7 @@ class ExternalToolsManagerTests(unittest.TestCase):
             "add-local-tool", "--id", "blender", "--name", "Blender 5",
             "--category", "3d_creative", "--executable-path", r"C:\Tools\blender.exe",
             "--cost-tier", "free_local", "--interfaces", "cli,python_sdk",
-            "--linked-skill", "example-3d-skill",
+            "--linked-skill", "blender",
             "--good-for", "Free local 3D modeling, Cycles GPU rendering, and procedural video",
             "--tags", "3d,render,video"
         )

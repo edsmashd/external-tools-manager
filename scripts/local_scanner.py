@@ -9,6 +9,11 @@ Privacy & Safety:
 - Read-only inspection only.
 - NEVER reads secret values from mcp_config.json or environment variables.
 - NEVER reads ComfyUI prompts, workflows, input/output folders, or images.
+
+Machine-specific install locations are not hardcoded. Set
+`EXTERNAL_TOOLS_EXTRA_GLOBS` to a path-separator-separated list of extra
+globs (`;` on Windows, `:` on POSIX). A pattern is used only when its
+filename or a path segment matches that tool's id or binary name.
 """
 
 from __future__ import annotations
@@ -39,7 +44,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli", "python_sdk", "gui"],
-        "known_skills": ["example-3d-skill"],
+        "known_skills": ["blender"],
         "default_good_for": "Free local 3D modeling, Cycles/EEVEE GPU rendering, physics, procedural shaders, and headless Python scene scripting.",
         "default_tags": ["3d", "render", "blender", "cycles", "free", "local", "video"],
     },
@@ -55,7 +60,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": [],
         "cost_tier": "free_local",
         "access_interfaces": ["cli", "python_sdk", "local_http"],
-        "known_skills": ["example-unreal-skill"],
+        "known_skills": ["unreal"],
         "default_good_for": "Real-time 3D worlds, Lumen/Path Tracing cinematics, Gaussian splats, and Python-scripted headless rendering.",
         "default_tags": ["3d", "ue5", "unreal", "realtime", "lumen", "free", "local"],
     },
@@ -69,7 +74,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["-version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-video-skill"],
+        "known_skills": ["ffmpeg"],
         "default_good_for": "Deterministic video/audio transcoding, trimming, loudness mastering (ebur128), waveform slicing, and muxing at zero API cost.",
         "default_tags": ["video", "audio", "transcode", "ffmpeg", "free", "local"],
     },
@@ -83,7 +88,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["-version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-video-skill"],
+        "known_skills": ["ffprobe"],
         "default_good_for": "Inspecting media duration, FPS, codecs, bitrates, and stream metadata.",
         "default_tags": ["video", "audio", "metadata", "free", "local"],
     },
@@ -139,7 +144,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": [],
         "cost_tier": "freemium",
         "access_interfaces": ["gui", "python_sdk"],
-        "known_skills": ["example-nle-skill"],
+        "known_skills": ["davinci-resolve"],
         "default_good_for": "Color grading, NLE timeline assembly via XML/OTIO/EDL, and Fusion finishing.",
         "default_tags": ["video", "editing", "color", "nle", "local"],
     },
@@ -153,7 +158,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": [],
         "cost_tier": "free_local",
         "access_interfaces": ["gui", "local_http"],
-        "known_skills": ["example-capture-skill"],
+        "known_skills": ["obs"],
         "default_good_for": "60fps lossless local screen capture and camera recording.",
         "default_tags": ["screen-record", "capture", "video", "free", "local"],
     },
@@ -181,7 +186,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-audio-skill"],
+        "known_skills": ["sox"],
         "default_good_for": "Command-line audio synthesis, resampling, spectrograms, and foley DSP.",
         "default_tags": ["audio", "sfx", "cli", "free", "local"],
     },
@@ -241,7 +246,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "cost_tier": "free_local",
         "access_interfaces": ["local_http", "gui"],
         "local_api_url": "http://127.0.0.1:8188/system_stats",
-        "known_skills": ["example-image-skill"],
+        "known_skills": ["comfyui"],
         "default_good_for": "Hands-off local GPU image/video workflow execution via headless API (never inspect user prompts/outputs).",
         "default_tags": ["image-gen", "video-gen", "local-ai", "free", "local"],
     },
@@ -255,7 +260,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": [],
         "cost_tier": "free_local",
         "access_interfaces": ["cli", "python_sdk"],
-        "known_skills": ["example-transcript-skill"],
+        "known_skills": ["whisper"],
         "default_good_for": "Free offline speech-to-text transcription and word-level timestamps.",
         "default_tags": ["stt", "transcription", "audio", "free", "local"],
     },
@@ -269,7 +274,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--query-gpu=name,memory.total", "--format=csv,noheader"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-gpu-skill"],
+        "known_skills": ["nvidia-smi"],
         "default_good_for": "CUDA VRAM probing and GPU lease monitoring before heavy local renders or inference.",
         "default_tags": ["gpu", "cuda", "hardware", "free", "local"],
     },
@@ -298,7 +303,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-node-skill"],
+        "known_skills": ["node"],
         "default_good_for": "Running JS/TS tools, Remotion motion graphics, Playwright, and MCP stdio servers.",
         "default_tags": ["runtime", "node", "mcp", "free", "local"],
     },
@@ -340,7 +345,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-github-skill"],
+        "known_skills": ["github"],
         "default_good_for": "GitHub PRs, issues, releases, and authenticated `gh api` calls without raw PAT scripts.",
         "default_tags": ["github", "cli", "free", "local"],
     },
@@ -382,7 +387,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-postgres-skill"],
+        "known_skills": ["postgres"],
         "default_good_for": "Connecting to local or remote Postgres/Neon databases.",
         "default_tags": ["database", "postgres", "cli", "free", "local"],
     },
@@ -396,7 +401,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-transcript-skill"],
+        "known_skills": ["youtube"],
         "default_good_for": "Free local fetching of YouTube captions/transcripts, metadata, and reference media.",
         "default_tags": ["youtube", "transcript", "video", "free", "local"],
     },
@@ -410,7 +415,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli", "node_sdk", "python_sdk"],
-        "known_skills": ["example-browser-skill"],
+        "known_skills": ["playwright"],
         "default_good_for": "Headless/headed browser automation, screenshots, and 60fps web capture.",
         "default_tags": ["browser", "automation", "capture", "free", "local"],
     },
@@ -424,7 +429,7 @@ TOOL_CATALOG: list[dict[str, Any]] = [
         "version_args": ["--version"],
         "cost_tier": "free_local",
         "access_interfaces": ["cli"],
-        "known_skills": ["example-docs-skill"],
+        "known_skills": ["pandoc"],
         "default_good_for": "Converting Markdown, DOCX, HTML, PDF, and EPUB locally.",
         "default_tags": ["docs", "epub", "markdown", "free", "local"],
     },
@@ -667,6 +672,47 @@ def _expand_path_pattern(pattern: str) -> str:
     return os.path.expandvars(os.path.expanduser(pattern))
 
 
+def _segment_matches(segment: str, needle: str) -> bool:
+    if not needle:
+        return False
+    return (
+        segment == needle
+        or segment.startswith(needle + " ")
+        or segment.startswith(needle + "-")
+        or segment.startswith(needle + ".")
+    )
+
+
+def _extra_search_patterns(probe: dict[str, Any]) -> list[str]:
+    """Return extra globs from EXTERNAL_TOOLS_EXTRA_GLOBS that belong to this tool.
+
+    The variable is a path-separator-separated list (``;`` on Windows, ``:`` on
+    POSIX). A pattern is included only when its filename or a path segment
+    matches the tool id or a binary name.
+    """
+    raw = os.environ.get("EXTERNAL_TOOLS_EXTRA_GLOBS", "")
+    if not raw.strip():
+        return []
+    needles = {str(probe.get("id") or "").lower()}
+    needles.update(str(b).lower() for b in (probe.get("binaries") or []))
+    needles.discard("")
+    matched: list[str] = []
+    for pat in raw.split(os.pathsep):
+        pat = pat.strip().strip('"')
+        if not pat:
+            continue
+        folded = pat.lower().replace("\\", "/")
+        base = folded.replace("*", "").replace("?", "")
+        name = Path(base).name
+        stem = Path(base).stem
+        segments = [seg for seg in folded.split("/") if seg]
+        if stem in needles or name in needles or any(
+            _segment_matches(seg, needle) for needle in needles for seg in segments
+        ):
+            matched.append(pat)
+    return matched
+
+
 def _resolve_tool_path(
     probe: dict[str, Any],
     os_norm: str,
@@ -678,7 +724,8 @@ def _resolve_tool_path(
         found = which_fn(b)
         if found:
             return found
-    candidates = probe.get("win_paths", []) if os_norm == "windows" else probe.get("mac_apps", [])
+    candidates = list(probe.get("win_paths", []) if os_norm == "windows" else probe.get("mac_apps", []))
+    candidates.extend(_extra_search_patterns(probe))
     for raw_pat in candidates:
         pat = _expand_path_pattern(raw_pat)
         if any(ch in pat for ch in "*?[]"):
