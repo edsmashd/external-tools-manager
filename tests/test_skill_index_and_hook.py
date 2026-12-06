@@ -452,6 +452,14 @@ class SkillIndexAndHookTests(unittest.TestCase):
         self.assertEqual(data["recommended_handoff"]["skill"], "consolidate-skillz")
         self.assertEqual(data["recommended_handoff"]["repo"], "https://github.com/edsmashd/consolidate-skillz")
 
+    # 8. default SESSION_MAP.md pins the Skill Check disclosure principle
+    def test_default_session_map_includes_skill_check_principle(self) -> None:
+        rc, _, err = self._run_cli("init")
+        self.assertEqual(rc, 0, err)
+        session_map = (self.home / "SESSION_MAP.md").read_text(encoding="utf-8")
+        self.assertIn("Skill Check (Job/Phase Start)", session_map)
+        self.assertIn("avoided", session_map.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
