@@ -5,7 +5,7 @@
 - **Zero third-party Python dependencies** (pure Python 3.8+ standard library)
 - **Cross-platform** (Windows, macOS, Linux)
 - **Two-Zone Security** (zero secrets in agent-readable indexes; never initializes inside a Git repo)
-- **MIT Licensed**
+- **Licensed under the MIT + NO CLAUDE License (MITNC-1.0)** — see [LICENSE](./LICENSE)
 
 ---
 
@@ -92,4 +92,4 @@ All state lives in `~/.external-tools-manager/` (`%USERPROFILE%\.external-tools-
 
 ## License
 
-MIT -- see [LICENSE](./LICENSE).
+This repository is licensed under the MIT + NO CLAUDE License (MITNC-1.0) — see [LICENSE](./LICENSE).
